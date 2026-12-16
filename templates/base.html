@@ -8,6 +8,14 @@
   <meta name="description" content="{{ description }}">
 
   <link rel="canonical" href="{{ canonical }}">
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-642E54MEM4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-642E54MEM4');
+  </script>
 
   <link rel="stylesheet" href="/static/css/style.css">
   {{ recaptcha_script }}

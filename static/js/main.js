@@ -333,6 +333,13 @@ ${WEBSITE_URL}`;
           "success"
         );
 
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "generate_lead", {
+            currency: "KES",
+            value: 0
+          });
+        }
+
         form.reset();
 
         if (typeof grecaptcha !== "undefined") {
@@ -426,3 +433,29 @@ ${WEBSITE_URL}`;
   }
 
 })();
+
+/* CONTACT CLICK TRACKING */
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href]");
+
+  if (!link || typeof window.gtag !== "function") {
+    return;
+  }
+
+  const href = link.getAttribute("href") || "";
+
+  let eventName = "";
+
+  if (/^https:\/\/wa\.me\//i.test(href)) {
+    eventName = "whatsapp_click";
+  } else if (/^tel:/i.test(href)) {
+    eventName = "phone_click";
+  } else if (/^mailto:/i.test(href)) {
+    eventName = "email_click";
+  }
+
+  if (eventName) {
+    window.gtag("event", eventName);
+  }
+});
