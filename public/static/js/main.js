@@ -196,14 +196,20 @@ ${WEBSITE_URL}`;
 
     const name = document.getElementById("name").value.trim();
     const rawPhone = document.getElementById("phone").value.trim();
+    const email = document.getElementById("email").value.trim();
     const location = document.getElementById("location").value.trim();
     const service = document.getElementById("service").value;
-    const budget = document.getElementById("budget").value;
-    const notes = document.getElementById("notes").value.trim();
+    const budget = document.getElementById("budget").value.trim() || "Not specified";
+    const notes = document.getElementById("notes").value.trim() || "No additional project details provided.";
     const website = document.getElementById("website").value.trim();
 
     if (website !== "") {
       setMessage("Submission rejected.", "error");
+      return;
+    }
+
+    if (email && !document.getElementById("email").checkValidity()) {
+      setMessage("Please enter a valid email address, or leave the field blank.", "error");
       return;
     }
 
@@ -237,16 +243,6 @@ ${WEBSITE_URL}`;
       return;
     }
 
-    if (!budget) {
-      setMessage("Please select your budget range.", "error");
-      return;
-    }
-
-    if (!notes) {
-      setMessage("Please describe your project requirements.", "error");
-      return;
-    }
-
     if (typeof grecaptcha === "undefined") {
       setMessage(
         "Security verification could not load. Please refresh the page.",
@@ -268,6 +264,7 @@ ${WEBSITE_URL}`;
     const leadData = {
       leadId: generateLeadId(),
       name: name,
+      email: email,
       phone: rawPhone,
       normalisedPhone: phone,
       location: location,

@@ -196,6 +196,7 @@ ${WEBSITE_URL}`;
 
     const name = document.getElementById("name").value.trim();
     const rawPhone = document.getElementById("phone").value.trim();
+    const email = document.getElementById("email").value.trim();
     const location = document.getElementById("location").value.trim();
     const service = document.getElementById("service").value;
     const budget = document.getElementById("budget").value.trim() || "Not specified";
@@ -204,6 +205,11 @@ ${WEBSITE_URL}`;
 
     if (website !== "") {
       setMessage("Submission rejected.", "error");
+      return;
+    }
+
+    if (email && !document.getElementById("email").checkValidity()) {
+      setMessage("Please enter a valid email address, or leave the field blank.", "error");
       return;
     }
 
@@ -258,6 +264,7 @@ ${WEBSITE_URL}`;
     const leadData = {
       leadId: generateLeadId(),
       name: name,
+      email: email,
       phone: rawPhone,
       normalisedPhone: phone,
       location: location,
