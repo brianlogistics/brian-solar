@@ -15,6 +15,7 @@
   const WHATSAPP_NUMBER = "254796433537";
   const WEBSITE_URL = "https://www.briansolar.co.ke/";
 
+  const RECAPTCHA_SITE_KEY = "6LcE014taaaaajbU1cRWMN397qHf2Rf2RfsbBUIKmn5";
   let submitting = false;
   let recaptchaLoadPromise = null;
 
@@ -24,49 +25,36 @@
     }
 
     recaptchaLoadPromise = new Promise((resolve, reject) => {
-      const finishLoading = () => {
-        if (!window.grecaptcha || typeof window.grecaptcha.ready !== "function") {
+      const waitForReady = () => {
+        if (!window.grecaptcha ||
+            typeof window.grecaptcha.ready !== "function") {
           recaptchaLoadPromise = null;
           reject(new Error("reCAPTCHA API is not ready."));
           return;
         }
 
         window.grecaptcha.ready(() => {
-          try {
-            const captchaWidget = form.querySelector(".g-recaptcha");
-
-            if (captchaWidget && captchaWidget.dataset.rendered !== "true") {
-              const siteKey = captchaWidget.getAttribute("data-sitekey");
-
-              if (!siteKey) {
-                throw new Error("reCAPTCHA site key is missing.");
-              }
-
-              window.grecaptcha.render(captchaWidget, {
-                sitekey: siteKey
-              });
-
-              captchaWidget.dataset.rendered = "true";
-            }
-
-            resolve();
-          } catch (error) {
+          if (typeof window.grecaptcha.execute !== "function") {
             recaptchaLoadPromise = null;
-            reject(error);
+            reject(new Error("reCAPTCHA execute is unavailable."));
+            return;
           }
+
+          resolve(window.grecaptcha);
         });
       };
 
-      if (window.grecaptcha && typeof window.grecaptcha.ready === "function") {
-        finishLoading();
+      if (window.grecaptcha &&
+          typeof window.grecaptcha.ready === "function") {
+        waitForReady();
         return;
       }
 
       const script = document.createElement("script");
-      script.src = "https://www.google.com/recaptcha/api.js?render=explicit";
+      script.src = "https://www.google.com/recaptcha/api.js?render=" +
+        encodeURIComponent(RECAPTCHA_SITE_KEY);
       script.async = true;
-      script.onload = finishLoading;
-
+      script.onload = waitForReady;
       script.onerror = () => {
         recaptchaLoadPromise = null;
         reject(new Error("reCAPTCHA failed to load."));
@@ -76,33 +64,6 @@
     });
 
     return recaptchaLoadPromise;
-  }
-
-  const captchaWidget = form.querySelector(".g-recaptcha");
-
-  if (captchaWidget) {
-    const requestRecaptcha = () => {
-      loadRecaptcha().catch(() => {
-        setMessage(
-          "Security verification could not load. Please refresh the page.",
-          "error"
-        );
-      });
-    };
-
-    form.addEventListener("focusin", requestRecaptcha, { once: true });
-    form.addEventListener("pointerdown", requestRecaptcha, { once: true });
-
-    if ("IntersectionObserver" in window) {
-      const captchaObserver = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          requestRecaptcha();
-          captchaObserver.disconnect();
-        }
-      }, { rootMargin: "400px" });
-
-      captchaObserver.observe(form);
-    }
   }
 
   function setMessage(message, type) {
@@ -243,21 +204,41 @@ ${WEBSITE_URL}`;
       return;
     }
 
-    if (typeof grecaptcha === "undefined") {
-      setMessage(
-        "Security verification could not load. Please refresh the page.",
-        "error"
-      );
-      return;
+    submitting = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "Processing Request...";
+
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (whatsappWindow) {
+      whatsappWindow.opener = null;
     }
 
-    const captchaToken = grecaptcha.getResponse();
+    let captchaToken;
 
-    if (!captchaToken) {
+    try {
+      const captcha = await loadRecaptcha();
+      captchaToken = await captcha.execute(RECAPTCHA_SITE_KEY, {
+        action: "lead_submit"
+      });
+
+      if (!captchaToken) {
+        throw new Error("reCAPTCHA returned an empty token.");
+      }
+    } catch (error) {
+      console.error("reCAPTCHA v3 failed:", error);
+
+      if (whatsappWindow) {
+        whatsappWindow.close();
+      }
+
       setMessage(
-        "Please complete the reCAPTCHA verification.",
+        "Security verification could not complete. Please try again.",
         "error"
       );
+
+      submitting = false;
+      submitButton.disabled = false;
+      submitButton.textContent = "Request a Quotation";
       return;
     }
 
@@ -273,6 +254,7 @@ ${WEBSITE_URL}`;
       notes: notes,
       website: website,
       recaptchaToken: captchaToken,
+      captchaVersion: "v3",
       source: "website",
       page: window.location.pathname,
       pageUrl: window.location.href,
@@ -284,9 +266,8 @@ ${WEBSITE_URL}`;
     const whatsappMessage = buildWhatsAppMessage(leadData);
     const whatsappURL = buildWhatsAppURL(whatsappMessage);
 
-    const whatsappWindow = window.open(whatsappURL, "_blank");
     if (whatsappWindow) {
-      whatsappWindow.opener = null;
+      whatsappWindow.location.href = whatsappURL;
     }
 
     submitting = true;
@@ -348,10 +329,6 @@ ${WEBSITE_URL}`;
         }
 
         form.reset();
-
-        if (typeof grecaptcha !== "undefined") {
-          grecaptcha.reset();
-        }
       } else {
         setMessage(
           "WhatsApp is ready. Your quotation request could not be confirmed in our records.",
