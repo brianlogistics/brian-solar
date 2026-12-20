@@ -49,6 +49,11 @@
       "source": "/borehole-solarisation-cost-kenya.html",
       "destination": "/blog/borehole-solarisation-cost-kenya/",
       "permanent": true
+    },
+    {
+      "source": "/solar-installation-kenya.html",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
