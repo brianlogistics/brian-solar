@@ -44,6 +44,11 @@
       "source": "/solar-installation-kitui/",
       "destination": "/locations/solar-installation-kitui/",
       "permanent": true
+    },
+    {
+      "source": "/borehole-solarisation-cost-kenya.html",
+      "destination": "/blog/borehole-solarisation-cost-kenya/",
+      "permanent": true
     }
   ]
 }
