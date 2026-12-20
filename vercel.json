@@ -34,6 +34,16 @@
       "source": "/solar-installation-kitengela/",
       "destination": "/locations/solar-installation-kitengela/",
       "permanent": true
+    },
+    {
+      "source": "/solar-installation-kitui",
+      "destination": "/locations/solar-installation-kitui/",
+      "permanent": true
+    },
+    {
+      "source": "/solar-installation-kitui/",
+      "destination": "/locations/solar-installation-kitui/",
+      "permanent": true
     }
   ]
 }
