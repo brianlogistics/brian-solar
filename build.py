@@ -1255,6 +1255,13 @@ def build():
         "Terms of Service for Brian Solar & Electrical."
     )
 
+    build_content_page(
+        CONTENT / "business-verification.html",
+        Path("business-verification/index.html"),
+        "Business Verification | Brian Solar & Electrical",
+        "Business identity, registration details, services and contact information for Brian Solar & Electrical in Kenya."
+    )
+
     # ---------------------------------------------------------
     # ROBOTS
     # ---------------------------------------------------------

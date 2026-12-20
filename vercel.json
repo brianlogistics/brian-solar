@@ -55,5 +55,16 @@
       "destination": "/",
       "permanent": true
     }
+,
+    {
+      "source": "/business-verification.html",
+      "destination": "/business-verification/",
+      "permanent": true
+    },
+    {
+      "source": "/business-verification",
+      "destination": "/business-verification/",
+      "permanent": true
+    }
   ]
 }
