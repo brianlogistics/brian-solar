@@ -15,7 +15,7 @@
   const WHATSAPP_NUMBER = "254796433537";
   const WEBSITE_URL = "https://www.briansolar.co.ke/";
 
-  const RECAPTCHA_SITE_KEY = "6LcE014taaaaajbU1cRWMN397qHf2Rf2RfsbBUIKmn5";
+  const RECAPTCHA_SITE_KEY = "6LcE014tAAAAAJbU1cRWMN397qHf2RfsbBUlKmn5";
   let submitting = false;
   let recaptchaLoadPromise = null;
 
