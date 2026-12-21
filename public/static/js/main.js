@@ -19,6 +19,46 @@
   let submitting = false;
   let recaptchaLoadPromise = null;
 
+  function getGa4Identifiers() {
+    return new Promise((resolve) => {
+      const measurementId = "G-642E54MEM4";
+      let clientId = "";
+      let sessionId = "";
+      let finished = false;
+
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        resolve({ clientId, sessionId });
+      };
+
+      const timeout = setTimeout(finish, 1200);
+
+      if (typeof window.gtag !== "function") {
+        clearTimeout(timeout);
+        finish();
+        return;
+      }
+
+      const checkComplete = () => {
+        if (clientId && sessionId) {
+          clearTimeout(timeout);
+          finish();
+        }
+      };
+
+      window.gtag("get", measurementId, "client_id", (value) => {
+        clientId = value ? String(value) : "";
+        checkComplete();
+      });
+
+      window.gtag("get", measurementId, "session_id", (value) => {
+        sessionId = value ? String(value) : "";
+        checkComplete();
+      });
+    });
+  }
+
   function loadRecaptcha() {
     if (recaptchaLoadPromise) {
       return recaptchaLoadPromise;
@@ -213,6 +253,8 @@ ${WEBSITE_URL}`;
       whatsappWindow.opener = null;
     }
 
+    const ga4IdentifiersPromise = getGa4Identifiers();
+
     let captchaToken;
 
     try {
@@ -242,6 +284,8 @@ ${WEBSITE_URL}`;
       return;
     }
 
+    const ga4Identifiers = await ga4IdentifiersPromise;
+
     const leadData = {
       leadId: generateLeadId(),
       name: name,
@@ -259,6 +303,8 @@ ${WEBSITE_URL}`;
       page: window.location.pathname,
       pageUrl: window.location.href,
       referrer: document.referrer || "",
+      clientId: ga4Identifiers.clientId,
+      sessionId: ga4Identifiers.sessionId,
       userAgent: navigator.userAgent,
       submittedAt: new Date().toISOString()
     };
@@ -319,12 +365,6 @@ ${WEBSITE_URL}`;
           "success"
         );
 
-        if (typeof window.gtag === "function") {
-          window.gtag("event", "generate_lead", {
-            currency: "KES",
-            value: 0
-          });
-        }
         form.reset();
       } else {
         setMessage(
