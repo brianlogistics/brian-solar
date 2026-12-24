@@ -280,7 +280,7 @@ ${WEBSITE_URL}`;
 
       submitting = false;
       submitButton.disabled = false;
-      submitButton.textContent = "Get Free Quotation";
+      submitButton.textContent = "Request a Quotation";
       return;
     }
 
@@ -360,8 +360,17 @@ ${WEBSITE_URL}`;
         result &&
         result.success
       ) {
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "generate_lead", {
+            currency: "KES",
+            value: 0
+          });
+        }
+
         setMessage(
-          "Request recorded successfully. Please press Send in WhatsApp to contact us.",
+          whatsappWindow
+            ? "Request recorded successfully. Please press Send in WhatsApp to contact us."
+            : "Request recorded successfully. Please use the WhatsApp button to contact us.",
           "success"
         );
 
@@ -382,7 +391,7 @@ ${WEBSITE_URL}`;
     } finally {
       submitting = false;
       submitButton.disabled = false;
-      submitButton.textContent = "Get Free Quotation";
+      submitButton.textContent = "Request a Quotation";
     }
   });
 })();

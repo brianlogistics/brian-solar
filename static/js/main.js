@@ -360,6 +360,13 @@ ${WEBSITE_URL}`;
         result &&
         result.success
       ) {
+        if (typeof window.gtag === "function") {
+          window.gtag("event", "generate_lead", {
+            currency: "KES",
+            value: 0
+          });
+        }
+
         setMessage(
           whatsappWindow
             ? "Request recorded successfully. Please press Send in WhatsApp to contact us."

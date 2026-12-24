@@ -650,8 +650,8 @@ def build():
     page(
         Path("index.html"),
         "pages/home.html",
-        "Solar & Electrical Services in Kenya | CCTV & Electric Fence | Brian Solar",
-        "Brian Solar & Electrical provides solar, electrical, CCTV and electric fence installation services across Kenya. Contact our team to discuss your project and request a quotation."
+        "Solar Installation & Battery Backup in Kenya | Brian Solar",
+        "Professional solar installation, hybrid inverters and lithium battery backup across Kenya, plus electrical, CCTV and electric fence solutions. Request a quotation."
     )
 
     # ---------------------------------------------------------

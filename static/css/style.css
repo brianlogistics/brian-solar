@@ -117,7 +117,8 @@ img {
 }
 
 
-.hero h1 {
+.hero h1,
+.hero-home h1 {
 
   max-width:900px;
 
@@ -388,7 +389,8 @@ padding:70px 0;
 }
 
 
-.hero h1 {
+.hero h1,
+.hero-home h1 {
 
 font-size:2.2rem;
 
@@ -464,7 +466,8 @@ font-size:2.2rem;
     padding: 70px 0;
   }
 
-  .hero h1 {
+  .hero h1,
+  .hero-home h1 {
     font-size: 2.2rem;
   }
 
@@ -815,7 +818,7 @@ font-size:2.2rem;
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
 
@@ -1541,5 +1544,49 @@ a.btn[href^="tel:"]:hover {
   .commitment-card:hover,
   .commitment-cta:hover {
     transform: none;
+  }
+}
+
+/* HOMEPAGE TRUST STRIP */
+.trust-strip {
+  background: #f7f8fa;
+  border-bottom: 1px solid #e5e7eb;
+  color: #263445;
+}
+
+.trust-strip-inner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  align-items: center;
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+
+.trust-strip-inner span {
+  display: block;
+  text-align: center;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  .trust-strip-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+
+  .trust-strip-inner span {
+    font-size: .88rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .trust-strip-inner {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
